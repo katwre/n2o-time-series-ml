@@ -1,0 +1,24 @@
+# Dataset: too large for GitHub; download it from
+# https://data.mendeley.com/datasets/xmbxhscgpr/4
+n2odata/
+
+# Journal articles (copyrighted); kept locally only
+papers/*.pdf
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Secrets and local settings
+.env
+.claude/settings.local.json
+
+# Editor and operating system files
+.vscode/
+.idea/
+.DS_Store
