@@ -69,6 +69,12 @@ N₂O, dissolved oxygen (O₂) and nitrate (NO₃). Gradient boosting uses selec
 were clear sensor faults, but others may have been real peaks, so the results may
 not apply to the most extreme values.
 
+**Choosing the sensors:** I trained a gradient boosting model on 13 signals, then shuffled
+one signal at a time to see how much worse its forecasts got. The bigger the increase in
+error, the more the model relied on that signal. I kept the top three (blue).
+
+![Importance of each sensor for forecasting N₂O, by season](figures/sensor_importance.png)
+
 ## Methods
 
 1. **No change:** the baseline to beat.
