@@ -7,7 +7,7 @@ This project uses two years of sensor data from a real plant in Denmark to forec
 N₂O 30 minutes ahead, and tests whether those forecasts could give operators an
 early warning.
 
-![Real N₂O, 30-minute forecasts and warnings, 26-28 May 2024](figures/live_warnings.png)
+![Real N₂O, 30-minute forecasts and warnings, 26-28 May 2024](figures/live_forecast_warnings.png)
 
 *Simulated live use of the LSTM-VAE on unseen data, with one forecast every 10 minutes.
 It warned before 5 of 7 high-N₂O events, 10 to 52 minutes ahead. The two it missed came
