@@ -1,146 +1,155 @@
-# Goal
+# Forecasting N₂O in wastewater treatment
 
-Anomal detection: joint imputation and forecasting of chemicals in waster water
+Can we warn a wastewater plant that nitrous oxide (N₂O) is about to get high?
 
+N₂O is a strong greenhouse gas that forms during biological wastewater treatment.
+This project uses two years of sensor data from a real plant in Denmark to forecast
+N₂O 30 minutes ahead, and tests whether those forecasts could give operators an
+early warning.
 
-# Description
+![Real N₂O, 30-minute forecasts and warnings, 26-28 May 2024](figures/live_warnings.png)
 
-This project focuses on detecting N₂O (nitrous oxide) in waste water. N₂O is a greenhouse gas that wastewater plants accidentally produce. The goal is to predict it early so operators can reduce its emissions.
+*Simulated live use of the LSTM-VAE on unseen data, with one forecast every 10 minutes.
+It warned before 5 of 7 high-N₂O events, 10 to 52 minutes ahead. The two it missed came
+soon after other peaks, when warnings were paused (see below).*
 
-The authors collected 2 years of measurements from a real wastewater treatment plant in Denmark (one measurement every 2 minutes) and made the data public so researchers can build machine learning models to predict N₂O levels. This dataset presents two years of high-resolution nitrous oxide (N2O) measurements for time series modeling and forecasting in wastewater treatment plants (WWTP). 
-Data is downloaded from https://data.mendeley.com/datasets/xmbxhscgpr/4?utm_source.
+## Main results
 
+Final test on unseen data (March to June 2024):
 
-# Notes
+| Method | MAE (mg N₂O-N/L) | Better than no change | MAE on high N₂O |
+|---|---|---|---|
+| No change | 0.0496 | – | 0.0948 |
+| Gradient boosting | 0.0397 | 20% | 0.0900 |
+| LSTM | 0.0412 | 17% | **0.0886** |
+| LSTM-VAE | **0.0393** | **21%** | 0.0901 |
 
-Park et al.: one z_t per timestep
-From the paper: "Given a multimodal input x_t at time t, the encoder approximates the posterior p(z_t | x_t) ... the randomly sampled z from p(z_t | x_t) feeds into the decoder's LSTM. The final outputs are the reconstruction mean μ_xt and co-variance Σ_xt."
-x_1 → LSTM → z_1 → LSTM → (μ_x1, σ_x1)
-x_2 → LSTM → z_2 → LSTM → (μ_x2, σ_x2)
- ...
-x_t → LSTM → z_t → LSTM → (μ_xt, σ_xt)
+"No change" assumes that N₂O stays the same for the next 30 minutes. "High" means
+above the 95th percentile of the training data (0.56 mg N₂O-N/L). LSTM and LSTM-VAE
+results are averages of three training runs.
 
+Early warnings for the 34 high-N₂O events in the same period:
 
-Each timestep gets its own latent (only 3-dimensional in their case). The LSTMs carry memory forward, so z_t summarises "now plus the recent past". They also say "we are not using a sliding window in this work". They use stateful LSTMs over the whole execution and reset state only at the start of each sequence.
+| Warning rule | Events caught | Caught 30+ min ahead | False alarms per week |
+|---|---|---|---|
+| Simple: N₂O now is above 90% of the limit | **29** | 14 | 1.4 |
+| Gradient boosting forecast | 26 | 17 | **1.0** |
+| LSTM forecast | 28.3 | **19.7** | 2.1 |
+| LSTM-VAE forecast | 28.7 | **19.7** | 1.8 |
 
-	Your notebook	Park et al.
-Latent	one per window, 16-d	one per timestep, 3-d
-Decoder output	a value (MSE loss)	a distribution: mean and variance (Gaussian NLL)
-Corruption during training	hidden N₂O blocks (masking)	Gaussian noise added to all inputs (denoising)
-Prior	N(0, 1)	"progress-based" prior whose mean moves over the course of a task
-Direction	bidirectional GRU	forward-only LSTM, so it can run online
-Task	imputation	anomaly detection only, no missing data
-Anomaly score	not yet built	−log p(x_t | μ_xt, σ_xt), with a threshold that depends on z_t (SVR)
+- All three models beat the no-change forecast.
+- The "simple" rule doesn't use a model: it just sends a warning when N₂O is already close to the level we call "high".
+- - "High" N₂O means above 0.56 mg N₂O-N/L, a level that only 5% of the past readings at this plant exceeded. The "simple" rule doesn't use a model: it sends a warning when N₂O reaches 90% of that level (0.51), so that the warning comes before N₂O is high.
+- The LSTM-VAE and gradient boosting were almost equally accurate.
+- The neural networks gave more early warnings, but also more false alarms.
+- Gradient boosting could be the first choice in practice: it is simpler, about as accurate, and gave the fewest false alarms.
+- Peaks remain hard to predict: on high N₂O, the models were only 5-7% better than no change.
 
+**Pausing warnings after a peak:** the table above uses the original warning rule. After
+the final test, I added a 1-hour pause after high N₂O, which is used in the plot at the
+top. For the LSTM-VAE, it cut false alarms in summer 2023 from 0.7 to 0.5 per week and
+still caught 33 of 38 events. In the test period it didn't reduce false alarms, and
+events caught 30+ minutes ahead fell from about 20 to 11, because peaks often came close
+together.
 
-Two tasks, two settings
-Imputation (notebook 02)	Anomaly detection (notebook 03)
-Question	"What was N₂O during this gap?"	"Is something going wrong right now, or soon?"
-When it runs	Offline, on historical data	Live, as each reading arrives
-Data after time t?	Available, so use it	Not available yet
-Encoder	Bidirectional	Forward-only (causal)
+## Data
 
+The [public dataset](https://data.mendeley.com/datasets/xmbxhscgpr/4) covers June
+2022 to June 2024. I put the measurements on a regular 2-minute grid, which gives
+526,320 time steps.
 
-For imputation you have the whole recording, so throwing away the data after a gap would be wasteful. That's where your bidirectional GRU belongs.
+**Sensor:** the default range is 0-1.5 mg N₂O-N/L, with an accuracy of ±5% within
+±3 °C of the calibration temperature. Some readings are above 1.5, so the sensor may
+have been recalibrated for a wider range, but no calibration records are available.
 
-For live alarms, Park is right. At 10:00 the machine has no idea what happens at 10:02, so the model can only look backwards. A bidirectional model would look great in testing because it peeks at the future, and then fail in production where it can't.
+The LSTM and LSTM-VAE use the last 2 hours of three sensors from the same tank:
+N₂O, dissolved oxygen (O₂) and nitrate (NO₃). Gradient boosting uses selected past values of the same sensors.
 
+**Cleaning:** I set 518 N₂O readings above about 2.01 mg N₂O-N/L to missing. Some
+were clear sensor faults, but others may have been real peaks, so the results may
+not apply to the most extreme values.
 
+## Methods
 
-1. "Anomaly now" vs "anomaly soon" are different models.
+1. **No change:** the baseline to beat.
+2. **Ridge regression** on past N₂O. It did not beat no change on average in
+   validation, so I did not take it further.
+3. **Gradient boosting** on past N₂O, O₂ and NO₃.
+4. **LSTM:** reads the 2-hour window and predicts the change in N₂O.
+5. **LSTM-VAE:** compresses the window into 16 numbers, which it uses both to
+   rebuild the sensor signals and to predict the change in N₂O.
 
-Now: reconstruction. Park's approach asks how surprising the current reading is, given the past.
-Soon: forecasting. LSTM-AD, and the forecast head in your README, predict the next 10 minutes and raise an alarm if the forecast crosses a level or if reality departs from the forecast.
+**Evaluation**
+- Models were always trained on the past and evaluated on later data.
+- I compared models and chose settings on three validation periods: summer, autumn
+  and winter 2023/24.
+- I fixed the models, number of epochs and original warning rule before running the
+  final test.
 
-For an operator who wants a warning before an N₂O spike, the forecasting part is what gives the early warning. Your README already plans both, which is good.
+## Validation by season
 
+MAE for the 30-minute forecast:
 
+| Period | No change | Gradient boosting | LSTM |
+|---|---|---|---|
+| Summer 2023 | 0.074 | 0.058 | **0.056** |
+| Autumn 2023 | **0.013** | 0.022 | 0.017 |
+| Winter 2023/24 | **0.020** | 0.025 | 0.024 |
 
-I imeplemtneed in imputation: Gradient clipping, which caps how big one update step can be. 
+The models helped in summer, when N₂O was active. In autumn and winter N₂O changed
+little, and assuming no change was more accurate. LSTM scores are from one training
+run and its best validation epoch, so they are slightly optimistic. The LSTM-VAE
+was only validated on summer (average MAE 0.053 over three runs).
 
+## Limitations
 
-# Methods
+- The data comes from one tank in one plant, with a single test period of about
+  15 weeks.
+- No model beat no change in autumn or winter 2023/24, or during storm mode (2.4% of the
+  test period). Storm mode had almost no effect as an input to gradient boosting, so it
+  isn't in the final models.
+- "High" is a statistical limit (the 95th percentile of the training data). The
+  dataset paper doesn't define a high N₂O level. It only gives the sensor's default measuring range, 0-1.5 mg N₂O-N/L.
 
-## Target model LSTM-VAE:
+## Repository
 
-- Encoder:
-    - sequence VAE with an LSTM encoder. Sequence VAE is a Variational Autoencoder made for time-series windows, not single rows.
-- Latent space:
-    - sample latent vector z
-- Decoder:
-    - LSTM decoder for missing-interval reconstruction
-    - condition decoder on time/exogenous features, like in the article
-- Forecast head:
-    - add a forecast head for anomaly detection
-    - from z or the encoder hidden state, predict the next 1 to 15 steps of N2O
-- Anomaly score:
-    - combine reconstruction error and forecast error
-    - s_t=α⋅e_trecon + β⋅e_tforecast
-​
+| Path | Contents |
+|---|---|
+| `notebooks/01_N2O_EDA.ipynb` | Data exploration, 2-minute grid and cleaning |
+| `notebooks/02_N20_forecast_method_comparison.ipynb` | Model comparison, warnings and final test |
+| `notebooks/03_N20_forecastfinal_VAELSTM.ipynb` | Final LSTM-VAE, and how to use it on new data |
+| `figures/` | Project figures |
+| `results/` | Trained models, test predictions and scores |
 
-One model with three jobs:
-- fill missing intervals
-- detect abnormal dynamics
-- forecast N₂O levels
+## How to run
 
+Developed with Python 3.12.
 
-A practical architecture for this dataset:
-- Window length: 60 to 180 minutes
-- Encoder: GRU or LSTM, hidden size 32 to 64
-- Latent size: 8 to 16
-- Decoder: symmetric recurrent decoder
-- Forecast horizon: start with 1-step and 6-step ahead
+```bash
+git clone https://github.com/katwre/n2o-time-series-ml.git
+cd n2o-time-series-ml
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
 
+1. Download the [dataset](https://data.mendeley.com/datasets/xmbxhscgpr/4) and
+   unpack it into `n2odata/`. The notebooks expect the files in
+   `n2odata/Time Series Dataset for Modeling and Forecasting of N2O in Wastewater Treatment/`.
+2. Run `01_N2O_EDA.ipynb` to create the cleaned data.
+3. Run `02_N20_forecast_method_comparison.ipynb` to compare the models.
+4. Run `03_N20_forecastfinal_VAELSTM.ipynb` to train the LSTM-VAE and forecast on new
+   data. It doesn't need notebook 02 to be run first.
 
-Our model follows the same sequence-VAE design used in recurrent variational autoencoders for sequential data, where an encoder maps a temporal window to a latent representation and a decoder reconstructs the window while forecasting future values. The latent code is then used for anomaly detection by combining reconstruction and forecast errors
-Similar to the "Generating Sentences from a Continuous Space" by Bowman et al. 2015. paper by Standford and Google Mind
-- text, sentence generation, latent semantics
-- the decoder generates discrete words
-- the model learns sentence-level latent meaning
-Probably the most relevant paper to this project is by Park, D., Hoshi, Y., & Kemp, C. C. (2018) "Multimodal Anomaly Detection for Multivariate Time Series via Variational Autoencoder". Their model uses a VAE for multivariate time series and applies it to anomaly detection, for robot feeding anomalies with multiple sensors.
--  it is built for multivariate time-series anomaly detection rather than text.
-- instead of using a fixed normal prior like N(0,1), they make the latent prior vary over time as the task progresses. Why it matters: in a wastewater plant, the process state changes over time, the same sensor values may be normal at one time and abnormal at another, a static prior may be too rigid.
-- they add Gaussian noise to the inputs during training. This helps the model learn stable latent representations instead of memorizing the training data.
-- state-based thresholding, so the architecture is not identical, but the logic is very close:
-    - normal behavior is learned from historical data,
-    - abnormal behavior is identified by poor reconstruction / bad prediction,
-    - temporal structure is captured by LSTM/GRU,
-    - latent variables represent hidden operating states.
+## Next steps
 
+- Test the models and the 1-hour pause on new data, including other plants and seasons.
+- Use a limit chosen with plant operators.
+- Use the LSTM-VAE's rebuilding error to flag unusual sensor behaviour.
 
-## Baseline Models Compared
+## References
 
-I compared my target LSTM-VAE against 4 baseline detectors:
-
-- OSVM (One-Class SVM) — trained only on non-anomalous data, using a sliding window (size 3) similar to EncDec-AD; sensitivity controlled via number of support vectors.
-    - Tests: works fine on tabular/windowed N2O + exogenous features. Classical baseline.
-
-- AE — a conventional (non-recurrent) autoencoder with a 3-timestep sliding window, based on An & Cho 2015 (reconstruction probability approach).
-    - Tests: does the LSTM/temporal structure help at all, vs. just a windowed AE?
-
-- EncDec-AD — an LSTM-based encoder-decoder (Malhotra et al. 2016), the most similar prior architecture — reconstruction-based, but a plain LSTM autoencoder (no variational/probabilistic latent space), window size 3.
-    - Tests: does the variational latent space help?
-
-- LSTM-AD (Malhotra et al. 2015) — an LSTM that predicts the next value(s) and flags anomalies via prediction error, no reconstruction or latent space.
-    - Tests: does reconstruction + forecast combined help vs. forecast-only?
-
-- LSTM-VAE — the target model (this project): reconstruction + forecast + variational latent space combined.
-    - Tests: full model, combining all components above.
-
-
-## Input features:
-
-- BIOLOGY.LINE 3 TANK 1.N2O value = target signal
-- SWM is not the target, but it is very important context. It tells the model whether the plant is in storm-water mode. Storm periods can change inflow, dilution, oxygen dynamics, nitrogen behavior, and therefore N2O
-- NH4, NO3, O2: biological nitrogen/oxygen state
-- Airflow, Valve, O2 setpoint: control/aeration behavior
-- INLET.Q: gives the actual total wastewater inflow
-- Temperature, SS, PO4: process/environment context
-- PROCESSPHASE, inlet/outlet tank: operating regime
-
-
-
-# Literature
-- understanding LSTM: https://colah.github.io/posts/2015-08-Understanding-LSTMs/
-- LSTM_AE https://joungheekim.github.io/2020/10/11/code-review/ (in korean)
-- A Simple Pytorch Implementation of LSTM-based Variational Autoencoder(VAE) https://github.com/dion-jy/lstm-vae-torch/blob/main/src/models.py
+- Park, D., Hoshi, Y. and Kemp, C. C. (2018). *A Multimodal Anomaly Detector for
+  Robot-Assisted Feeding Using an LSTM-based Variational Autoencoder.*
+- [Understanding LSTM Networks](https://colah.github.io/posts/2015-08-Understanding-LSTMs/)
+- [LSTM-VAE in PyTorch](https://github.com/dion-jy/lstm-vae-torch)
