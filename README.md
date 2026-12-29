@@ -7,10 +7,15 @@ project uses two years of sensor data from a real plant in Denmark to forecast N
 30 minutes ahead and warn operators early. The final model is available as a small
 Python package.
 
-![Real N₂O, 30-minute forecasts and warnings, 26-28 May 2024](figures/live_forecast_warnings.png)
+![Simulated live forecasts and warnings, 27-28 May 2024](figures/live_simulation_lstmvae_chronos3mini.gif)
 
-*Simulated live use on unseen data. The model warned before 5 of 7 high-N₂O events, 10 to
+*Simulated live use on one night from the test period, with a new forecast every 10 minutes.
+The LSTM-VAE was trained on 21 months of data from this plant; [Chronos-3](https://huggingface.co/amazon/chronos-3-base), a time-series pretrained
+model from Amazon (Dec 2026, 2 keynotes on ICLR 2026), only saw the last 34 hours. This is a demo, not a full comparison.*
+
+*Simulated live use on unseen data. The LSTM-VAEmodel warned before 5 of 7 high-N₂O events, 10 to
 52 minutes ahead.*
+
 
 ## Main findings
 
@@ -23,7 +28,7 @@ Python package.
   fewest false alarms (1.0 per week).
 - **Still difficult:** sudden peaks, and quiet seasons when N₂O hardly changes.
 
-## Use the model
+## Use the LSTM-VAE model:
 
 ```bash
 git clone https://github.com/katwre/n2o-time-series-ml.git
@@ -57,6 +62,9 @@ Example output:
 ```
 
 The model was trained on one plant, so test it before using it on another.
+
+Example usage of Chrono-3-mini please find in my notesbooks: `notebooks/05_N2O_forecast_chronos.ipynb` (first try with Chronos-3) and `notebooks/06_N20_forecast_simulation.ipynb` (live simulation with the LSTM-VAE and Chronos-3).
+
 
 ## Results
 
@@ -144,6 +152,8 @@ The LSTM-VAE was only validated on summer (average MAE 0.053 over three runs).
 | `notebooks/02_N20_forecast_method_comparison.ipynb` | Model comparison, warnings and final test |
 | `notebooks/03_N20_forecastfinal_VAELSTM.ipynb` | Training the final LSTM-VAE and simulated live use |
 | `notebooks/04_N20_forecast_package.ipynb` | Example of using the package |
+| `notebooks/05_N2O_forecast_chronos.ipynb` | First try with Chronos-3 |
+| `notebooks/06_N20_forecast_simulation.ipynb` | Live simulation with the LSTM-VAE and Chronos-3 |
 | `results/` | Trained models, test predictions and scores |
 | `figures/` | Project figures |
 
@@ -164,9 +174,8 @@ To run the tests: `pip install pytest`, then `pytest`.
 
 - Test the model and the 1-hour pause on new data, including other plants and seasons.
 - Run the package on a live data stream, for example with Kafka. The pipeline: sensors → Kafka → small script (keeps the last 3 hours, calls predict) → Kafka → notification.
-- Try a pretrained time series model, such as
-  [Chronos-3](https://huggingface.co/amazon/chronos-3-base) (Amazon, December 2026), which
-  could be useful for plants with little data.
+- Compare Chronos-3 with the other models over full seasons, and test how much history a
+  new plant needs before training its own model is worth it.
 
 ## References
 
