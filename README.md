@@ -185,7 +185,7 @@ To run the tests: `pip install pytest`, then `pytest`.
 ## References
 
 - [Time Series Dataset for Modeling and Forecasting of N₂O in Wastewater
-  Treatment](https://data.mendeley.com/datasets/xmbxhscgpr/4), Mendeley Data, version 4.
+  Treatment](https://data.mendeley.com/datasets/xmbxhscgpr/4), Mendeley Data, version 4. Article: [Hansen et al, arXiv 2024](https://arxiv.org/abs/2407.05959)
 - Park, D., Hoshi, Y. and Kemp, C. C. (2018). *A Multimodal Anomaly Detector for
   Robot-Assisted Feeding Using an LSTM-based Variational Autoencoder.*
 - [Understanding LSTM Networks](https://colah.github.io/posts/2015-08-Understanding-LSTMs/)
