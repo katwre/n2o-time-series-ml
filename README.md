@@ -14,7 +14,7 @@ The LSTM-VAE (the final model) and
 [gradient boosting](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.HistGradientBoostingRegressor.html)
 were trained on 21 months of data from this plant.
 [Chronos-3 mini](https://huggingface.co/amazon/chronos-3-mini), a pretrained time series
-model released by Amazon in December 2026, only saw the last 34 hours before each forecast.*
+model released by Amazon in December 2026 (2 keynotes on ICLR 2026), only saw the last 34 hours before each forecast.*
 
 *Simulated live use on unseen data. The LSTM-VAEmodel warned before 5 of 7 high-N₂O events, 10 to
  2 minutes ahead.*
