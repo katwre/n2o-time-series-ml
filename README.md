@@ -164,7 +164,9 @@ To run the tests: `pip install pytest`, then `pytest`.
 
 - Test the model and the 1-hour pause on new data, including other plants and seasons.
 - Run the package on a live data stream, for example with Kafka. The pipeline: sensors → Kafka → small script (keeps the last 3 hours, calls predict) → Kafka → notification.
-- Compare it with a pretrained time series model, especially for plants with little data. As example: Chronos released by amazon in Dec 2026 https://medium.com/the-forecaster/chronos-the-latest-time-series-forecasting-foundation-model-by-amazon-2687d641705a
+- Try a pretrained time series model, such as
+  [Chronos-3](https://huggingface.co/amazon/chronos-3-base) (Amazon, December 2026), which
+  could be useful for plants with little data.
 
 ## References
 
