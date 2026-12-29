@@ -105,8 +105,8 @@ mattered most (blue): N₂O, dissolved oxygen (O₂) and nitrate (NO₃).
 ## Methods
 
 1. **No change:** assumes that N₂O stays the same. This is the baseline to beat.
-2. **Ridge regression** on past N₂O. It didn't beat no change in validation, so I didn't
-   take it further.
+2. **Linear and ridge regression** on past N₂O. Neither beat no change on average in
+   validation (MAE 0.037 and 0.036, compared with 0.035), so I didn't take them further.
 3. **Gradient boosting** on selected past values of the three sensors.
 4. **LSTM:** reads the last 2 hours of the three sensors and predicts the change in N₂O.
 5. **LSTM-VAE:** also compresses those 2 hours into 16 numbers, and learns to rebuild the
@@ -164,7 +164,7 @@ To run the tests: `pip install pytest`, then `pytest`.
 
 - Test the model and the 1-hour pause on new data, including other plants and seasons.
 - Run the package on a live data stream, for example with Kafka. The pipeline: sensors → Kafka → small script (keeps the last 3 hours, calls predict) → Kafka → notification.
-- Compare it with a pretrained time series model, especially for plants with little data.
+- Compare it with a pretrained time series model, especially for plants with little data. As example: Chronos released by amazon in Dec 2026 https://medium.com/the-forecaster/chronos-the-latest-time-series-forecasting-foundation-model-by-amazon-2687d641705a
 
 ## References
 
