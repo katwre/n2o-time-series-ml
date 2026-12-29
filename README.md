@@ -16,16 +16,13 @@ were trained on 21 months of data from this plant.
 [Chronos-3 mini](https://huggingface.co/amazon/chronos-3-mini), a pretrained time series
 model released by Amazon in December 2026 (2 keynotes on ICLR 2026), only saw the last 34 hours before each forecast.*
 
-*Simulated live use on unseen data. The LSTM-VAEmodel warned before 5 of 7 high-N₂O events, 10 to
- 2 minutes ahead.*
-
 
 ## Main observations:
 
 - **Forecasts:** on unseen data, the LSTM-VAE's error was 21% lower than assuming that N₂O
   stays the same. Gradient boosting was almost as good (20%).
 - **Early warnings:** the LSTM-VAE warned at least 30 minutes ahead for about 20 of 34
-  high-N₂O events, compared with 14 for a simple threshold.
+  high-N₂O events, compared with 17 for gradient boosting and 14 for a simple threshold.
 - **In practice:** gradient boosting could be the first (and simpler) choice.
 - **Still difficult:** sudden peaks, and quiet seasons when N₂O hardly changes.
 
