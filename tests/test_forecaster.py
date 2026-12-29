@@ -38,7 +38,7 @@ def test_no_warning_soon_after_high_n2o(forecaster):
     n2o = np.linspace(0.05, 0.54, 90)
     n2o[-20] = 0.7                          # high 38 minutes ago
     result = forecaster.predict(make_readings(n2o))
-    assert result["n2o_forecast"] > 0.9 * forecaster.limit    # the forecast is high enough...
+    assert result["n2o_forecast_30mins"] > 0.9 * forecaster.limit    # the forecast is high enough...
     assert not result["warn"]                                 # ...but the pause stops the warning
 
 

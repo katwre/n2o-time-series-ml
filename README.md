@@ -163,7 +163,7 @@ To run the tests: `pip install pytest`, then `pytest`.
 ## Next steps
 
 - Test the model and the 1-hour pause on new data, including other plants and seasons.
-- Run the package on a live data stream, for example with Kafka.
+- Run the package on a live data stream, for example with Kafka. The pipeline: sensors → Kafka → small script (keeps the last 3 hours, calls predict) → Kafka → notification.
 - Compare it with a pretrained time series model, especially for plants with little data.
 
 ## References
