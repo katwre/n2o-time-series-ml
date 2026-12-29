@@ -67,6 +67,9 @@ Example usage of Chrono-3-mini please find in the notebooks: `notebooks/05_N2O_f
 ## Results
 
 How I split the data: each round trains on time windows including varying seasons:
+- Round 1: Summer 2023
+- Roudn 2: Autumn 2023
+- Round 3: Winter 2023/24
 ```text
           2022          2023                    2024
           Jun                     Jun   Sep   Dec   Mar   Jun
