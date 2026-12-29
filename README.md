@@ -184,10 +184,16 @@ To run the tests: `pip install pytest`, then `pytest`.
 
 ## References
 
+- [Time Series Dataset for Modeling and Forecasting of N₂O in Wastewater
+  Treatment](https://data.mendeley.com/datasets/xmbxhscgpr/4), Mendeley Data, version 4.
 - Park, D., Hoshi, Y. and Kemp, C. C. (2018). *A Multimodal Anomaly Detector for
   Robot-Assisted Feeding Using an LSTM-based Variational Autoencoder.*
 - [Understanding LSTM Networks](https://colah.github.io/posts/2015-08-Understanding-LSTMs/)
 - [LSTM-VAE in PyTorch](https://github.com/dion-jy/lstm-vae-torch)
+- Amazon (2026). [Chronos-3 mini](https://huggingface.co/amazon/chronos-3-mini), the
+  pretrained forecasting model used in the demo.
+- Ansari, A. F. et al. (2024). [*Chronos: Learning the Language of Time
+  Series.*](https://arxiv.org/abs/2403.07815)
 
 ## License
 
