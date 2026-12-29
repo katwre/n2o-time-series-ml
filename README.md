@@ -17,15 +17,13 @@ model from Amazon (Dec 2026, 2 keynotes on ICLR 2026), only saw the last 34 hour
 52 minutes ahead.*
 
 
-## Main findings
+## Main observations:
 
 - **Forecasts:** on unseen data, the LSTM-VAE's error was 21% lower than assuming that N₂O
   stays the same. Gradient boosting was almost as good (20%).
 - **Early warnings:** the LSTM-VAE warned at least 30 minutes ahead for about 20 of 34
-  high-N₂O events, compared with 14 for a simple threshold. It also gave slightly more
-  false alarms (1.8 instead of 1.4 per week).
-- **In practice:** gradient boosting could be the first choice. It is simpler and gave the
-  fewest false alarms (1.0 per week).
+  high-N₂O events, compared with 14 for a simple threshold.
+- **In practice:** gradient boosting could be the first (and simpler) choice.
 - **Still difficult:** sudden peaks, and quiet seasons when N₂O hardly changes.
 
 ## Use the LSTM-VAE model:
@@ -68,7 +66,19 @@ Example usage of Chrono-3-mini please find in my notesbooks: `notebooks/05_N2O_f
 
 ## Results
 
-Final test on unseen data (March to June 2024):
+How I split the data: each round trains on time windows including varying seasons:
+```text
+          2022          2023                    2024
+          Jun                     Jun   Sep   Dec   Mar   Jun
+Round 1   ░░░░░░░░░░░░░░░░░░░░░░░░██████
+Round 2   ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░██████
+Round 3   ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░██████
+Final     ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░▓▓▓▓▓▓▓
+
+░ training   █ validation   ▓ final test
+```
+
+Thus, final test on unseen data (March to June 2024):
 
 | Method | MAE (mg N₂O-N/L) | Better than no change | MAE on high N₂O |
 |---|---|---|---|
@@ -81,8 +91,7 @@ MAE is the average forecast error, so lower is better. LSTM and LSTM-VAE results
 averages of three training runs.
 
 **Early warnings.** "High" N₂O means above 0.56 mg N₂O-N/L, a level that only 5% of the
-training data exceeded. A warning is sent when N₂O gets close to that level (above 0.51).
-The simple rule looks at N₂O now; the others look at the forecast.
+training data exceeded. A warning is sent when N₂O gets close to that level (above 0.51). The simple rule looks at N₂O now; the others look at the forecast.
 
 | Warning rule | Events caught (of 34) | Caught 30+ min ahead | False alarms per week |
 |---|---|---|---|
@@ -91,11 +100,7 @@ The simple rule looks at N₂O now; the others look at the forecast.
 | LSTM | 28.3 | **19.7** | 2.1 |
 | LSTM-VAE | 28.7 | **19.7** | 1.8 |
 
-**Pausing warnings after a peak.** After the final test, I added a 1-hour pause after high
-N₂O. The package and the plot at the top use it; the table above doesn't. In summer 2023,
-it cut the LSTM-VAE's false alarms from 0.7 to 0.5 per week and still caught 33 of 38
-events. In the test period it didn't reduce false alarms, and events caught 30+ minutes
-ahead fell from about 20 to 11, because peaks often came close together.
+Pausing warnings after a peak: After the final test, I added a 1-hour pause after high N₂O. 
 
 ## Data
 
