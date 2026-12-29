@@ -7,14 +7,17 @@ project uses two years of sensor data from a real plant in Denmark to forecast N
 30 minutes ahead and warn operators early. The final model is available as a small
 Python package.
 
-![Simulated live forecasts and warnings, 27-28 May 2024](figures/live_simulation_lstmvae_chronos3mini.gif)
+![Simulated live forecasts and warnings, 27-28 May 2024](figures/live_simulation_three_models.gif)
 
 *Simulated live use on one night from the test period, with a new forecast every 10 minutes.
-The LSTM-VAE was trained on 21 months of data from this plant; [Chronos-3](https://huggingface.co/amazon/chronos-3-base), a time-series pretrained
-model from Amazon (Dec 2026, 2 keynotes on ICLR 2026), only saw the last 34 hours. This is a demo, not a full comparison.*
+The LSTM-VAE (the final model) and
+[gradient boosting](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.HistGradientBoostingRegressor.html)
+were trained on 21 months of data from this plant.
+[Chronos-3 mini](https://huggingface.co/amazon/chronos-3-mini), a pretrained time series
+model released by Amazon in December 2026, only saw the last 34 hours before each forecast.*
 
 *Simulated live use on unseen data. The LSTM-VAEmodel warned before 5 of 7 high-N₂O events, 10 to
-52 minutes ahead.*
+ 2 minutes ahead.*
 
 
 ## Main observations:
