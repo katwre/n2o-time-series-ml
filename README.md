@@ -61,7 +61,7 @@ Example output:
 
 The model was trained on one plant, so test it before using it on another.
 
-Example usage of Chrono-3-mini please find in my notesbooks: `notebooks/05_N2O_forecast_chronos.ipynb` (first try with Chronos-3) and `notebooks/06_N20_forecast_simulation.ipynb` (live simulation with the LSTM-VAE and Chronos-3).
+Example usage of Chrono-3-mini please find in the notebooks: `notebooks/05_N2O_forecast_chronos.ipynb` (first try with Chronos-3) and `notebooks/06_N20_forecast_simulation.ipynb` (live simulation with the LSTM-VAE and Chronos-3).
 
 
 ## Results
