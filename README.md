@@ -172,3 +172,7 @@ To run the tests: `pip install pytest`, then `pytest`.
   Robot-Assisted Feeding Using an LSTM-based Variational Autoencoder.*
 - [Understanding LSTM Networks](https://colah.github.io/posts/2015-08-Understanding-LSTMs/)
 - [LSTM-VAE in PyTorch](https://github.com/dion-jy/lstm-vae-torch)
+
+## License
+
+MIT
